@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="description" content="Construisez en 3D avec des planchettes en bois. Explorez six modèles, de Notre-Dame aux arènes romaines, et testez leur équilibre."><title>Kapla • Atelier 3D</title>
+<style>STYLE</style></head>
+<body>
+<svg class="sky" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".91"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <path id="c" fill="url(#cloud)" d="M0 160Q13 78 90 91C92 38 148 15 190 44C238 -37 362 -2 368 82Q446 52 473 130Q549 124 550 190H0Z"/>
+ <path id="bird" d="M0 0Q12 -3 19 8Q25 -4 39 -5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</defs>
+<use href="#c" transform="translate(-210 148) scale(1.05)"/>
+<use href="#c" transform="translate(1130 130) scale(.5)" opacity=".74"/>
+<use href="#c" transform="translate(1280 275) scale(1.12)"/>
+<use href="#c" transform="translate(245 370) scale(.38)" opacity=".64"/>
+<use href="#c" transform="translate(-240 535) scale(1.4)"/>
+<use href="#c" transform="translate(1070 585) scale(1.5)"/>
+<use href="#bird" transform="translate(348 186) rotate(-8) scale(.79)"/>
+<use href="#bird" transform="translate(408 162) rotate(8) scale(.53)"/>
+<use href="#bird" transform="translate(1090 254) rotate(9) scale(.65)"/>
+</svg>
+<canvas id="scene" aria-label="Plateau de construction 3D"></canvas>
+<svg id="edges" aria-hidden="true"><path/><path/></svg>
+<div id="measure" hidden></div>
+<header>
+<div class="identity"><div class="brand"><svg viewBox="0 0 56 52" width="51" height="48">
+<g stroke-linejoin="round" stroke-width="2"><g id="logo">
+<path d="M3 32 36 21 53 27 20 39Z" fill="#ffdb8d" stroke="#ffdb8d"/>
+<path d="M3 32 20 39 20 46 3 39Z" fill="#eb9345" stroke="#eb9345"/>
+<path d="M20 39 53 27 53 34 20 46Z" fill="#bd632f" stroke="#bd632f"/></g>
+<use href="#logo" transform="translate(56 -10) scale(-1 1)"/>
+<use href="#logo" transform="translate(0 -20)"/></g></svg>Kapla</div>
+<button class="card" id="models" title="Modèles"><i data-i="LayoutGrid"></i>Modèles</button></div>
+<div class="stats card">
+<div><i data-i="Ruler"></i><div>Hauteur<b id="height">0 cm</b></div></div>
+<div><i data-i="Layers"></i><div>Pièces<b id="count">0</b></div></div>
+</div>
+<div class="actions">
+<button class="card" id="remove" aria-pressed="false" title="Retirer une pièce (S)"><i data-i="Eraser"></i>Retirer</button>
+<button id="reset" class="card" title="Réinitialiser le plateau"><i data-i="RotateCcw"></i><span>Réinitialiser</span></button>
+</div>
+</header>
+<div class="colors card" id="colors" aria-label="Couleur du bois"></div>
+<footer>
+<button id="help" class="card" title="Aide et commandes"><i data-i="CircleHelp"></i><span>Commandes</span></button>
+<div class="camera">
+<button id="center" class="card" title="Recentrer la vue (F)"><i data-i="Scan"></i></button>
+<div class="group card"><button id="out" title="Dézoomer"><i data-i="Minus"></i></button><button id="in" title="Zoomer"><i data-i="Plus"></i></button></div>
+</div>
+</footer>
+<div id="notice" role="status"></div>
+<dialog id="dialog" class="card" aria-labelledby="title"><div class="row"><h2 id="title"></h2><button id="close" title="Fermer"><i data-i="X"></i></button></div><div id="body"></div></dialog>
+<div id="load">Préparation de l’atelier…</div>
+<script>SCRIPT</script>
+</body></html>
