@@ -49,10 +49,18 @@ export function createView(canvas,g){
   #endif`)
  }
  const geom=new RoundedBoxGeometry(15,1,3,1,.079)
+ const simple=new T.BoxGeometry(15,1,3)
+ let fast=false
+ function quality(motion){
+  if(motion===fast)return
+  fast=motion
+  pieces.geometry=fast?simple:geom
+  renderer.setPixelRatio(fast?1:Math.min(2,Math.max(1.35,devicePixelRatio)))
+ }
  let pieces,board,grid,shadow
  function alloc(n){
   if(pieces){scene.remove(pieces);pieces.dispose()}
-  pieces=new T.InstancedMesh(geom,wood,n);pieces.castShadow=pieces.receiveShadow=true
+  pieces=new T.InstancedMesh(fast?simple:geom,wood,n);pieces.castShadow=pieces.receiveShadow=true
   pieces.frustumCulled=false;scene.add(pieces)
  }
  alloc(256)
@@ -144,7 +152,7 @@ export function createView(canvas,g){
   }
   camera.far=Math.max(1000,size*10,camera.position.length()*3);camera.updateProjectionMatrix()
   camera.clearViewOffset()
-  renderer.setPixelRatio(Math.min(2,Math.max(1.35,devicePixelRatio)))
+  renderer.setPixelRatio(fast?1:Math.min(2,Math.max(1.35,devicePixelRatio)))
   renderer.setSize(w,h,false)
   ctl.update();dirty=true
  }
@@ -213,7 +221,13 @@ export function createView(canvas,g){
  return {canvas,ctl,fit,hit,base,sync,ghost,tex,project,thumbnail,
   hover(it,d){if(it!==focus||d!==del){focus=it;del=d;sync();dirty=true}},
   preview(p,q,c){ghost.visible=!!p;if(p){ghost.position.copy(p);ghost.quaternion.copy(q);ghost.material.color.setHex(palette[c])}dirty=true},
-  render(force){if(force||dirty){draw(scene,camera);dirty=false}},
+  render(force,motion=false){
+   if(!force&&!dirty)return
+   quality(motion)
+   if(fast)renderer.render(scene,camera)
+   else draw(scene,camera)
+   dirty=false
+  },
   zoom(s){camera.zoom=T.MathUtils.clamp(camera.zoom*s,ctl.minZoom,ctl.maxZoom);camera.updateProjectionMatrix();dirty=true}
  }
 }

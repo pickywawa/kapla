@@ -5,7 +5,8 @@ export const rotation=([x,y,z])=>Q().setFromEuler(new Euler(...[x,y,z].map(n=>n*
 export const cm=.78
 const m=new Matrix4()
 export function extent(q){
-  const a=m.makeRotationFromQuaternion(q).elements.map(Math.abs)
+  const a=m.makeRotationFromQuaternion(q).elements
+  for(let i=0;i<11;i++)a[i]=Math.abs(a[i])
   return V(...[0,1,2].map(i=>7.5*a[i]+.5*a[4+i]+1.5*a[8+i]))
 }
 export async function init(){await R.init()}
@@ -19,18 +20,36 @@ export class Game{
   w.lengthUnit=14
   w.integrationParameters.normalizedAllowedLinearError=.00012
   w.integrationParameters.normalizedPredictionDistance=.001
-  w.numSolverIterations=40
-  w.integrationParameters.numInternalPgsIterations=1
-  w.integrationParameters.contact_natural_frequency=1200
+  w.integrationParameters.minIslandSize=1
+  this.items=[];this.floor=null
+  this.falling=null
+  this.tune(false)
   w.maxCcdSubsteps=3
-  this.items=[];this.floor=null;this.resize(this.size)
+  this.resize(this.size)
 
   this.height=0
+ }
+ // Spend fewer iterations on contacts in free fall and return to precise
+ // stacking as soon as the pile settles. Keep the 120 Hz step and CCD.
+ tune(falling){
+  const level=this.items.length<250?0:this.items.length<1200?1:2
+  if(this.falling===falling&&this.level===level)return
+  this.level=level
+  this.falling=falling
+  const w=this.world
+  // More inner iterations per substep keep deep contact stacks stable.
+  const [iterations,inner,frequency]=falling?[6,1,100]:[[40,1,1200],[20,4,490],[16,3,400]][level]
+  w.numSolverIterations=iterations
+  w.integrationParameters.numInternalPgsIterations=inner
+  w.integrationParameters.contact_natural_frequency=frequency
  }
  resize(size,origin=this.origin){
   this.origin=[...origin]
   this.size=[...size]
-  if(this.floor)this.world.removeCollider(this.floor,true)
+  if(this.floor){
+   this.world.removeCollider(this.floor,true)
+   for(const it of this.items)if(it.p.y<8)it.body.wakeUp()
+  }
   this.floor=this.world.createCollider(R.ColliderDesc.cuboid(size[0]/(2*cm),1.2,size[1]/(2*cm)).setTranslation(origin[0],-1.2,origin[1]).setFriction(.65))
  }
  add(p,q,color=0,sleep=false){
@@ -41,29 +60,36 @@ export class Game{
   this.height=Math.max(this.height,p.y+extent(q).y)
   return it
  }
- remove(it){
+ remove(it,wake=true){
   this.world.removeRigidBody(it.body)
   this.items.splice(this.items.indexOf(it),1)
-  for(const a of this.items)if(a.p.distanceTo(it.p)<17)a.body.wakeUp()
+  if(wake)for(const a of this.items)if(a.p.distanceToSquared(it.p)<289)a.body.wakeUp()
  }
  update(){
   this.height=0
+  let moving=0,fast=0
   for(let i=this.items.length-1;i>=0;i--){
    const it=this.items[i]
    it.p.copy(it.body.translation());it.q.copy(it.body.rotation())
-   if(it.p.y < -75){this.remove(it);continue}
+   if(it.p.y < -75){this.remove(it,false);continue}
+   if(!it.body.isSleeping()){
+    moving++
+    const {x,y,z}=it.body.linvel()
+    if(x*x+y*y+z*z>900)fast++
+   }
    this.height=Math.max(this.height,it.p.y+extent(it.q).y)
   }
+  this.tune(fast>=12&&fast>moving*(this.falling?.12:.25))
  }
- step(n=1){for(let j=0;j<n;j++)this.world.step();this.update()}
+ step(n=1){this.tune(this.falling);for(let j=0;j<n;j++)this.world.step();this.update()}
  snapshot(){return {size:[...this.size],origin:[...this.origin],pieces:this.items.map(({p,q,color,body})=>[p.toArray(),q.toArray(),color,body.isSleeping(),Object.values(body.linvel()),Object.values(body.angvel())])}}
- load(s){
+ load(s,advance=true){
   this.size=s.size;this.origin=s.origin;this.reset()
   for(const [p,q,c,asleep,v,a] of s.pieces){
    const b=this.add(V(...p),Q().fromArray(q),c,asleep).body
    if(!asleep){b.setLinvel(V(...v),true);b.setAngvel(V(...a),true)}
   }
-  this.step()
+  if(advance)this.step()
  }
  // Swept separating axes for a box travelling vertically. Flush lateral faces
  // are allowed so adjacent planks can be laid without jumping to the next level.

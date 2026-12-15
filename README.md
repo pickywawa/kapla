@@ -10,8 +10,10 @@ Les constructions se chargent dans la galerie **Modèles** ou directement avec l
 
 | Construction | Pièces | Hauteur initiale |
 | --- | ---: | ---: |
+| [Colisée de Rome](https://pickywawa.github.io/kapla/#colisee) | 3 632 | 58,50 cm |
 | [Notre-Dame de Paris](https://pickywawa.github.io/kapla/#notre-dame) | 992 | 67,86 cm |
 | [Arènes romaines](https://pickywawa.github.io/kapla/#arenes) | 420 | 46,80 cm |
+| [Tour Eiffel](https://pickywawa.github.io/kapla/#tour-eiffel) | 419 | 159,12 cm |
 | [Pagode à quatre étages](https://pickywawa.github.io/kapla/#pagode) | 379 | 93,60 cm |
 | [Tour torsadée](https://pickywawa.github.io/kapla/#spirale) | 288 | 24,96 cm |
 | [Grand aqueduc](https://pickywawa.github.io/kapla/#aqueduc) | 274 | 35,88 cm |
@@ -34,7 +36,7 @@ Les constructions non publiées restent dans la mémoire de l’onglet. Recharge
 
 - **Populaires** classe les constructions par nombre de cœurs décroissant. En cas d’égalité, les nouvelles publications de la communauté passent en premier.
 - **Nouveautés** présente les publications des joueurs, de la plus récente à la plus ancienne.
-- **Officiels** regroupe les six modèles intégrés au jeu.
+- **Officiels** regroupe les huit modèles intégrés au jeu.
 - **Mes modèles** permet de retirer une publication et les votes associés.
 
 La première publication ou le premier vote crée une session anonyme Supabase. Un profil peut ajouter un cœur par modèle et revenir sur son vote. La gestion des publications dépend de cette session sur ce navigateur et ce site. Effacer les données du site fait perdre cet accès. Les votes ne constituent pas une vérification d’identité. Le pseudo est public et non vérifié.
@@ -55,8 +57,8 @@ npm run build
 
 Le fichier autonome est généré dans `dist/index.html`. La commande `npm run pages` régénère `docs/index.html`, publié par GitHub Pages depuis la branche `main`.
 
-Pour héberger une galerie indépendante, utilisez un nouveau projet Supabase avec la connexion anonyme activée. Appliquez la migration SQL de `supabase/migrations/`, puis renseignez l’URL et la clé publiable de ce projet dans `public-config.js` avant la compilation. Les tables se trouvent dans le schéma privé `kapla`. Le jeu appelle uniquement les fonctions de lecture, de publication, de vote et de retrait. Ne placez aucune clé secrète ou administrative dans les fichiers du jeu.
+Pour héberger une galerie indépendante, utilisez un nouveau projet Supabase avec la connexion anonyme activée. Appliquez les migrations SQL de `supabase/migrations/` dans l’ordre chronologique, puis renseignez l’URL et la clé publiable de ce projet dans `public-config.js` avant la compilation. Les tables se trouvent dans le schéma privé `kapla`. Le jeu appelle uniquement les fonctions de lecture, de publication, de vote et de retrait. Ne placez aucune clé secrète ou administrative dans les fichiers du jeu.
 
-Le rendu utilise Three.js et la simulation physique Rapier 3D. Les modèles sont définis dans `models.js`. Les tests contrôlent les appuis, les intersections et la stabilité une fois les corps réveillés. Les licences des dépendances distribuées figurent dans le fichier HTML.
+Le rendu utilise Three.js et la simulation physique Rapier 3D. La physique s’exécute dans un Web Worker quand le navigateur le permet. Pendant les effondrements, le jeu réduit temporairement les détails de rendu et adapte le calcul des contacts. Les modèles sont définis dans `models.js`. Les tests contrôlent les appuis, les intersections et la stabilité une fois les corps réveillés. Les licences des dépendances distribuées figurent dans le fichier HTML.
 
 Projet indépendant, sans affiliation avec la marque KAPLA. Les monuments sont des interprétations stylisées en planchettes.

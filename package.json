@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node gallery-test.mjs && node check.mjs && node model-test.mjs",
+    "test": "node gallery-test.mjs && node check.mjs && node simulation-test.mjs && node model-test.mjs",
     "pages": "node build.mjs --pages"
   },
   "dependencies": {

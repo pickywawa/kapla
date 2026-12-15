@@ -1,3 +1,4 @@
+import {simulate,simulation} from './simulation.js'
 import {community} from './gallery.js'
 import {models,loadModel} from './models.js'
 import {boardEdges} from './edges.js'
@@ -13,7 +14,7 @@ function drawIcons(){
  }
  for(const b of all('button[title]'))b.setAttribute('aria-label',b.title)
 }
-let g,edges,lastPointer
+let g,edges,lastPointer,runner
 function rotation([x,y,z]){
  return new Quaternion().setFromEuler(new Euler(x*Math.PI/180,y*Math.PI/180,z*Math.PI/180,'YZX'))
 }
@@ -48,7 +49,7 @@ function restore(from,to){
  g.load(s);view.base();if(changeView)view.fit()
  tool('place');refresh()
 }
-function refresh(){active=true;view.sync();status();view.render(true)}
+function refresh(){active=runner?.restart()??true;view.sync();status();view.render(true)}
 function turn(axis,amount){
  if(mode==='delete')tool('place')
  if(axis===null)axes=[0,0,0]
@@ -255,12 +256,14 @@ function ui(){
  c.addEventListener('wheel',()=>{lastPointer=null;clear()},{passive:true})
  window.addEventListener('resize',()=>{clear();view.fit(false)})
 }
-async function start(){
+async function start(source){
  await init()
  g=new Game();g.example()
  current.data={pieces:g.items.map(({p,q,color})=>({p:p.clone(),q:q.clone(),color})),size:[...g.size],height:g.height}
  current=models.find(m=>m.id===location.hash.slice(1))||current
  if(current.build)loadModel(g,current)
+ runner=simulation(g,source)
+ active=runner?.restart()??true
  view=createView($('#scene'),g)
  ui();status();$('#load').remove()
  let last=performance.now(),acc=0
@@ -269,13 +272,20 @@ async function start(){
   const n=Math.floor(acc*120);acc-=n/120
   let change=active&&n>0&&!edges.active
   if(change){
-   g.step(n);view.sync();status()
-   active=g.items.some(it=>!it.body.isSleeping())
+   if(runner){
+    const result=runner.frame(n)
+    change=result!==undefined
+    if(change)active=result
+   }else{
+    g.step(Math.min(n,2));active=g.items.some(it=>!it.body.isSleeping())
+   }
+   if(change){view.sync();status()}
    if(moving&&!g.items.includes(moving))tool(mode)
   }
-  view.render(change)
+  view.render(change,active&&(runner?.moving??g.items.length)>24)
   requestAnimationFrame(frame)
  }
  requestAnimationFrame(frame)
 }
-start().catch(e=>{console.error(e);$('#load').textContent='Impossible de démarrer la 3D. Vérifiez que WebGL 2 est activé dans le navigateur.'})
+if(typeof document==='undefined')simulate()
+else start(document.currentScript.textContent).catch(e=>{console.error(e);$('#load').textContent='Impossible de démarrer la 3D. Vérifiez que WebGL 2 est activé dans le navigateur.'})
