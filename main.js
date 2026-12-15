@@ -1,11 +1,12 @@
-import {models,blueprint,loadModel} from './models.js'
+import {community} from './gallery.js'
+import {models,loadModel} from './models.js'
 import {boardEdges} from './edges.js'
-import {LayoutGrid,Plus,Minus,Layers,Ruler,RotateCcw,Eraser,Check,Scan,CircleHelp,X} from 'lucide'
+import {Heart,Upload,Trash2,LayoutGrid,Plus,Minus,Layers,Ruler,RotateCcw,Eraser,Check,Scan,CircleHelp,X} from 'lucide'
 import {Euler,Quaternion} from 'three'
 import {Game,cm,init} from './engine.js'
 import {createView} from './view.js'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
-const icons={LayoutGrid,Plus,Minus,Layers,Ruler,RotateCcw,Eraser,Check,Scan,CircleHelp,X}
+const icons={Heart,Upload,Trash2,LayoutGrid,Plus,Minus,Layers,Ruler,RotateCcw,Eraser,Check,Scan,CircleHelp,X}
 function drawIcons(){
  for(const i of all('i[data-i]:empty')){
   i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[i.dataset.i].map(([n,a])=>'<'+n+' '+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')+' />').join('')+'</svg>'
@@ -20,33 +21,12 @@ let axes=[0,0,0],color=0,mode='place',moving=null,view,toastTimer,drag,point,pre
 const history=[],future=[]
 let anchor=null
 let current=models.at(-1)
-const previews=new Map()
 function loadConstruction(model){
  save()
  if(model){current=model;loadModel(g,model)}else g.reset()
  tool('place');axes=[0,0,0];choose(0);lastPointer=null
  view.base();view.fit();refresh();close()
  notice(model?model.name+' · '+g.items.length+' pièces':'Plateau vide · Cliquez pour poser la première pièce')
-}
-function gallery(){
- $('#dialog').classList.add('gallery')
- modal('Modèles',`<p>Choisissez une construction à charger sur le plateau.</p><div class="catalog"></div>`)
- for(const model of models){
-  const button=document.createElement('button')
-  const data=blueprint(model)
-  button.className='model'
-  button.innerHTML=`<span class="picture"></span><strong>${model.name}</strong><small>${data.pieces.length} pièces · ${pretty(data.height*cm)} cm</small>`
-  button.onclick=()=>loadConstruction(model)
-  $('.catalog').append(button)
-  const frame=button.firstElementChild
-  function picture(){
-   if(!frame.isConnected||!$('#dialog').open)return
-   if(!previews.has(model.id))previews.set(model.id,view.thumbnail(data))
-   frame.append(previews.get(model.id))
-  }
-  if(previews.has(model.id))picture()
-  else requestAnimationFrame(picture)
- }
 }
 const pretty=n=>Number(n.toFixed(2)).toLocaleString('fr-FR')
 function notice(msg,ms=2200){
@@ -139,7 +119,7 @@ function act(o){
  clear();refresh()
 }
 function modal(title,html){
- clear();$('#title').textContent=title;$('#body').innerHTML=html;$('#dialog').showModal()
+ clear();$('#title').textContent=title;$('#body').innerHTML=html;if(!$('#dialog').open)$('#dialog').showModal()
 }
 function close(){$('#dialog').close()}
 function ui(){
@@ -151,8 +131,7 @@ function ui(){
   $('#colors').append(b)
  })
  choose(0);drawIcons()
- $('#models').onclick=gallery
- $('#dialog').onclose=()=>$('#dialog').classList.remove('gallery')
+ community({game:g,view,modal,load:loadConstruction,drawIcons,notice})
  $('#remove').onclick=removeMode
  $('#center').onclick=()=>{anchor=null;view.fit()}
  $('#in').onclick=()=>{anchor=null;view.zoom(1.23)}
@@ -163,7 +142,8 @@ function ui(){
   if(e.target===$('#dialog')&&(e.x<bounds.left||e.x>bounds.right||e.y<bounds.top||e.y>bounds.bottom))close()
  }
  $('#reset').onclick=()=>{
-  modal('Réinitialiser',`<p>Repartez de zéro ou retrouvez votre dernier modèle.</p><button class="primary" id="empty">Vider le plateau</button><button id="model">Recharger · ${current.name}</button>`)
+  modal('Réinitialiser',`<p>Repartez de zéro ou retrouvez votre dernier modèle.</p><button class="primary" id="empty">Vider le plateau</button><button id="model">Recharger · <span></span></button>`)
+  $('#model span').textContent=current.name
   $('#empty').onclick=()=>loadConstruction(null)
   $('#model').onclick=()=>loadConstruction(current)
  }
@@ -173,6 +153,7 @@ function ui(){
  <p><b>Retirer</b> · Activez Retirer, puis cliquez sur les pièces. Un second clic sur Retirer ou Échap réactive la pose. M permet de déplacer une pièce en deux clics. Ctrl ou ⌘ + Z annule la dernière action.</p>
  <p><b>Caméra</b> · Glissez pour tourner, avec le bouton droit pour décaler la vue. Utilisez + et − pour zoomer et F pour recentrer.</p>
  <p><b>Écran tactile</b> · Touchez une fois pour viser, une seconde fois pour poser. Faites glisser le doigt sur une pastille de couleur pour orienter la pièce. Pincez à deux doigts pour zoomer.</p>
+ <p><b>Galerie</b> · Publier partage la construction avec tous les joueurs. Cliquez sur un cœur pour voter ou annuler votre vote. Les votes et la gestion de vos publications sont associés à ce navigateur. Effacer ses données fait perdre cet accès.</p>
  <p><b>Échelle</b> · Une pièce mesure 11,7 × 2,34 × 0,78 cm. La hauteur est mesurée depuis le plateau.</p><p class="credit">Jeu indépendant sans affiliation avec la marque KAPLA. Les monuments sont des interprétations en planchettes.</p>`)
  const c=view.canvas
  edges=boardEdges(view,g,{clear:()=>{drag=null;lastPointer=null;clear()},commit:(size,origin)=>{

@@ -222,7 +222,7 @@ export function blueprint(model){
  return model.data={size:[x,z].map(v=>Math.ceil((v*2+21)*cm)),height:h,pieces:k.pieces}
 }
 export function loadModel(game,model){
- if(!model.build){game.size=[55,55];game.example();return}
+ if(!model.build&&!model.shared){game.size=[55,55];game.example();return}
  const {pieces,size}=blueprint(model)
  game.origin=[0,0];game.size=size;game.reset()
  for(const {p,q,color} of pieces)game.add(p,q,color,true)

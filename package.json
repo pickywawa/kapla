@@ -4,14 +4,15 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node check.mjs && node model-test.mjs",
+    "test": "node gallery-test.mjs && node check.mjs && node model-test.mjs",
     "pages": "node build.mjs --pages"
   },
   "dependencies": {
-    "three": "0.180.0",
     "@dimforge/rapier3d-compat": "0.19.3",
-    "esbuild": "0.25.11",
     "@fontsource-variable/nunito-sans": "5.2.7",
-    "lucide": "0.552.0"
+    "@supabase/supabase-js": "2.120.0",
+    "esbuild": "0.25.11",
+    "lucide": "0.552.0",
+    "three": "0.180.0"
   }
 }

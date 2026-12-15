@@ -26,7 +26,20 @@ Les constructions se chargent dans la galerie **Modèles** ou directement avec l
 - Sélectionnez **Retirer** pour enlever des pièces. M permet de déplacer une pièce. Échap réactive la pose.
 - Ctrl + Z ou ⌘ + Z annule la dernière action, y compris le chargement d’un modèle. Ajoutez Maj pour la rétablir.
 
-Les constructions restent dans la mémoire de l’onglet. Recharger la page recommence la partie. Le jeu ne fixe aucun plafond de pièces. Les performances dépendent de l’appareil et du nombre de pièces en mouvement.
+Les constructions non publiées restent dans la mémoire de l’onglet. Recharger la page recommence la partie. Le jeu ne fixe aucun plafond de pièces. Les performances dépendent de l’appareil et du nombre de pièces en mouvement.
+
+## Galerie communautaire
+
+**Publier** crée une copie publique du plateau. Vérifiez la miniature, le nom et le pseudo facultatif avant de confirmer. Toute personne peut ouvrir une publication et construire à partir de cette copie.
+
+- **Populaires** classe les constructions par nombre de cœurs décroissant. En cas d’égalité, les nouvelles publications de la communauté passent en premier.
+- **Nouveautés** présente les publications des joueurs, de la plus récente à la plus ancienne.
+- **Officiels** regroupe les six modèles intégrés au jeu.
+- **Mes modèles** permet de retirer une publication et les votes associés.
+
+La première publication ou le premier vote crée une session anonyme Supabase. Un profil peut ajouter un cœur par modèle et revenir sur son vote. La gestion des publications dépend de cette session sur ce navigateur et ce site. Effacer les données du site fait perdre cet accès. Les votes ne constituent pas une vérification d’identité. Le pseudo est public et non vérifié.
+
+Les fonctions communautaires nécessitent Internet. Le partage accepte des plateaux jusqu’à 100 m par dimension et 5 000 pièces par modèle. Chaque profil peut publier dix fois par heure. Le jeu local reste accessible sans connexion.
 
 ## Exécution locale
 
@@ -41,6 +54,8 @@ npm run build
 ```
 
 Le fichier autonome est généré dans `dist/index.html`. La commande `npm run pages` régénère `docs/index.html`, publié par GitHub Pages depuis la branche `main`.
+
+Pour héberger une galerie indépendante, utilisez un nouveau projet Supabase avec la connexion anonyme activée. Appliquez la migration SQL de `supabase/migrations/`, puis renseignez l’URL et la clé publiable de ce projet dans `public-config.js` avant la compilation. Les tables se trouvent dans le schéma privé `kapla`. Le jeu appelle uniquement les fonctions de lecture, de publication, de vote et de retrait. Ne placez aucune clé secrète ou administrative dans les fichiers du jeu.
 
 Le rendu utilise Three.js et la simulation physique Rapier 3D. Les modèles sont définis dans `models.js`. Les tests contrôlent les appuis, les intersections et la stabilité une fois les corps réveillés. Les licences des dépendances distribuées figurent dans le fichier HTML.
 
